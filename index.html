@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite AI Tracker — Potheesh Vignesh K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf8f3;
+  --bg2:#f5f1e8;
+  --bg3:#ede8da;
+  --parchment:#e6dfc8;
+  --ink:#1c1710;
+  --ink2:#332e20;
+  --ink3:#4f4838;
+  --muted:#8a7e6a;
+  --muted2:#bfb49e;
+  --gold:#b8860b;
+  --gold2:#d4a017;
+  --gold3:#f0c040;
+  --gold-bg:rgba(184,134,11,.08);
+  --gold-border:rgba(184,134,11,.2);
+  --teal:#1a6b6b;
+  --teal2:#2a9090;
+  --teal-bg:rgba(26,107,107,.07);
+  --teal-border:rgba(26,107,107,.2);
+  --rose:#8b3a62;
+  --rose-bg:rgba(139,58,98,.07);
+  --rose-border:rgba(139,58,98,.18);
+  --green:#1a7a50;
+  --green2:#22a06b;
+  --green-bg:rgba(26,122,80,.08);
+  --green-border:rgba(26,122,80,.2);
+  --orange:#c25c12;
+  --orange-bg:rgba(194,92,18,.07);
+  --purple:#5b45a0;
+  --purple-bg:rgba(91,69,160,.07);
+  --shadow-sm:0 1px 4px rgba(28,23,16,.06),0 1px 2px rgba(28,23,16,.04);
+  --shadow:0 2px 16px rgba(28,23,16,.08),0 1px 4px rgba(28,23,16,.05);
+  --shadow-gold:0 4px 24px rgba(184,134,11,.14),0 1px 6px rgba(184,134,11,.08);
+  --shadow-teal:0 4px 24px rgba(26,107,107,.12);
+  --card:#fff;
+  --border:rgba(28,23,16,.08);
+  --border2:rgba(28,23,16,.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 90% 5%,rgba(184,134,11,.05),transparent 55%),radial-gradient(ellipse 50% 60% at 5% 95%,rgba(26,107,107,.04),transparent 55%);pointer-events:none;z-index:0}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.018'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh;position:relative;z-index:1}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+
+/* ══ SIDEBAR ══ */
+.sidebar{background:var(--bg2);border-right:1px solid var(--parchment);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:900px){.sidebar{display:none}}
+
+.sb-head{padding:22px 20px 16px;border-bottom:1px solid var(--parchment)}
+.sb-brand{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.sb-brand-sub{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--gold);margin-top:2px}
+
+.sb-target{margin:14px 14px 10px;background:var(--gold-bg);border:1px solid var(--gold-border);padding:12px 14px}
+.sbt-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--muted);margin-bottom:5px}
+.sbt-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold)}
+.sbt-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.sb-kpis{margin:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border:1px solid var(--border);padding:10px 12px;box-shadow:var(--shadow-sm)}
+.kpi-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--muted);margin-bottom:3px}
+.kpi-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1;color:var(--ink)}
+.kpi-unit{font-size:10px;color:var(--muted);margin-top:3px}
+
+.sb-section-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--muted2);padding:0 20px;margin-bottom:6px}
+.sb-menu{list-style:none;padding:0 8px;margin-bottom:10px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;transition:all .2s;border:1px solid transparent;margin-bottom:2px}
+.sb-item:hover{background:rgba(28,23,16,.03);border-color:var(--border)}
+.sb-item.active-phase{background:var(--card);border-color:var(--border2);box-shadow:var(--shadow-sm)}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sb-item-info{flex:1;min-width:0}
+.sb-item-name{font-size:12px;font-weight:500;color:var(--muted);transition:color .2s}
+.sb-item.active-phase .sb-item-name,.sb-item:hover .sb-item-name{color:var(--ink)}
+.sb-item-bar{height:2px;background:var(--parchment);margin-top:4px;overflow:hidden}
+.sb-item-bar-fill{height:100%;transition:width .6s ease}
+.sb-item-pct{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0}
+
+/* MINI CALENDAR */
+.sb-cal{padding:14px 14px 18px;border-top:1px solid var(--parchment);margin-top:auto}
+.cal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-month{font-family:'Playfair Display',serif;font-size:13px;font-weight:600;color:var(--ink)}
+.cal-nav{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;transition:color .2s}
+.cal-nav:hover{color:var(--ink)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-dname{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.05em;color:var(--muted2);text-align:center;padding:2px 0}
+.cal-d{width:100%;aspect-ratio:1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;cursor:pointer;transition:all .18s;background:transparent;border:none;color:var(--muted)}
+.cal-d.has-t{background:var(--green-bg);color:var(--green)}
+.cal-d.is-today{background:var(--gold-bg);color:var(--gold);font-weight:600;border:1px solid var(--gold-border)}
+.cal-d.is-sel{background:var(--bg3);color:var(--ink);border:1px solid var(--border2)}
+.cal-d:hover:not(.empty){background:var(--bg3);color:var(--ink)}
+.cal-d.empty{cursor:default;color:transparent}
+
+/* ══ CONTENT ══ */
+.content{overflow-y:auto;background:var(--bg)}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;background:rgba(250,248,243,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--parchment);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:50;box-shadow:0 1px 8px rgba(28,23,16,.05)}
+.tb-date{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:2px}
+.tb-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.view-toggle{display:flex;gap:0;background:var(--bg2);border:1px solid var(--parchment);overflow:hidden}
+.vt-btn{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;padding:7px 14px;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .2s}
+.vt-btn.active{background:var(--card);color:var(--ink);font-weight:500}
+.tb-btn{background:var(--bg2);border:1px solid var(--parchment);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;padding:7px 14px;cursor:pointer;transition:all .2s}
+.tb-btn:hover,.tb-btn.primary{border-color:var(--gold-border);color:var(--gold);background:var(--gold-bg)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--parchment);border-bottom:1px solid var(--parchment)}
+@media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--bg);padding:16px 20px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .3s}
+.stat.highlight::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.stat-n{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1;margin-bottom:4px;color:var(--ink)}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--muted2)}
+.stat-s{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* SECTION ANATOMY */
+.section-wrap{padding:22px 28px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.s-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;background:var(--bg2);border:1px solid var(--parchment);padding:2px 8px;color:var(--muted)}
+.s-done-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;background:var(--green-bg);border:1px solid var(--green-border);padding:2px 9px;color:var(--green)}
+.sec-action{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);cursor:pointer;transition:color .2s}
+.sec-action:hover{color:var(--gold)}
+hr.fancy{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--parchment),transparent);margin:0 28px}
+
+/* TASK CARDS */
+.task-list{display:flex;flex-direction:column;gap:7px}
+.task{display:flex;align-items:flex-start;gap:14px;padding:13px 15px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:all .25s;position:relative;overflow:hidden}
+.task::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .25s}
+.task:hover{border-color:var(--border2);box-shadow:var(--shadow)}
+.task:hover::before{background:var(--parchment)}
+.task.done{background:var(--bg2)}
+.task.done .task-title{text-decoration:line-through;color:var(--muted2)}
+.task.done::before{background:var(--green-border)!important}
+.task-check{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .22s;margin-top:1px;font-size:11px;color:transparent;background:transparent}
+.task.done .task-check{background:var(--green2);border-color:var(--green2);color:#fff}
+.task-check:hover{border-color:var(--green2);color:var(--green2)}
+.task-body{flex:1;min-width:0}
+.task-meta{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.task-cat{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;padding:2px 8px;border:1px solid}
+.task-title{font-size:13px;font-weight:500;color:var(--ink2);line-height:1.45}
+.task-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.task-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.task-xp{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-border);padding:2px 8px}
+.task-diff{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;padding:2px 7px;border:1px solid}
+.d-easy{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.d-med{background:var(--orange-bg);color:var(--orange);border-color:rgba(194,92,18,.2)}
+.d-hard{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-border)}
+
+/* PROGRESS RING */
+.ring-wrap{position:relative;width:54px;height:54px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Playfair Display',serif;font-size:12px;font-weight:700;color:var(--ink)}
+
+/* WEEK CARDS */
+.week-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.wk-card{background:var(--card);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow-sm);transition:all .25s;cursor:pointer;position:relative;overflow:hidden}
+.wk-card:hover{border-color:var(--border2);box-shadow:var(--shadow);transform:translateY(-2px)}
+.wk-card.cur-wk{border-color:var(--gold-border)}
+.wk-card.cur-wk::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.wk-card-num{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;margin-bottom:4px}
+.wk-card-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:8px}
+.wk-task-mini{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--bg2);cursor:pointer}
+.wk-task-mini:last-child{border-bottom:none}
+.mini-check{width:14px;height:14px;border-radius:3px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;color:transparent;margin-top:1px;cursor:pointer;transition:all .2s;background:transparent}
+.mini-done .mini-check{background:var(--green2);border-color:var(--green2);color:#fff}
+.mini-done .mini-title{text-decoration:line-through;color:var(--muted2)}
+.mini-title{font-size:11px;color:var(--ink3);line-height:1.4;flex:1}
+.mini-xp{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);flex-shrink:0}
+.wk-bar{height:3px;background:var(--bg2);overflow:hidden;border:1px solid var(--parchment);margin-top:10px}
+.wk-bar-fill{height:100%;transition:width .6s ease}
+.wk-footer{display:flex;justify-content:space-between;margin-top:6px}
+.wk-done-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.wk-xp-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold)}
+
+/* HEATMAP */
+.heatmap{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-cell{width:12px;height:12px;border-radius:2px;cursor:pointer;transition:opacity .15s;border:1px solid transparent}
+.hm-cell:hover{opacity:.7;border-color:var(--border2)}
+.hm-0{background:var(--bg3)}
+.hm-1{background:rgba(26,122,80,.2)}
+.hm-2{background:rgba(26,122,80,.4)}
+.hm-3{background:rgba(26,122,80,.65)}
+.hm-4{background:var(--green2)}
+
+/* CONFETTI */
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998}
+
+/* XP POPUP */
+.xp-popup{position:fixed;pointer-events:none;z-index:9999;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--gold);animation:xpUp 1.1s ease forwards}
+@keyframes xpUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-54px) scale(1.25)}}
+
+/* NOTIF */
+.notif{position:fixed;bottom:22px;right:22px;background:var(--card);border:1px solid var(--border2);box-shadow:var(--shadow-gold);padding:13px 16px;z-index:9997;display:flex;align-items:center;gap:12px;transform:translateX(120%);transition:transform .4s cubic-bezier(.16,1,.3,1);max-width:300px}
+.notif.show{transform:translateX(0)}
+.notif-ico{font-size:18px;flex-shrink:0}
+.notif-title{font-size:13px;font-weight:600;color:var(--ink)}
+.notif-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* MOBILE NAV */
+.mob-nav{display:none;overflow-x:auto;border-bottom:1px solid var(--parchment);background:var(--bg2);padding:0 16px}
+@media(max-width:900px){.mob-nav{display:flex;gap:0}}
+.mob-item{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+.mob-item.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* TOMORROW PREVIEW */
+.preview-task{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg2);border:1px solid var(--parchment)}
+.preview-task .task-title{font-size:12px;color:var(--muted)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--parchment);border-radius:2px}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty-ico{font-size:32px;margin-bottom:10px}
+.empty-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.empty-sub{font-size:13px}
+
+/* Phase color helpers (inline) */
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="notif" id="notif">
+  <div class="notif-ico" id="notif-ico">🎯</div>
+  <div><div class="notif-title" id="notif-t">Task Complete!</div><div class="notif-sub" id="notif-s">Keep going!</div></div>
+</div>
+
+<div class="app">
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-brand">Potheesh Vignesh K</div>
+    <div class="sb-brand-sub">ELITE AI ROADMAP TRACKER</div>
+  </div>
+  <div class="sb-target">
+    <div class="sbt-lbl">TARGET GOAL</div>
+    <div class="sbt-val">₹20+ LPA</div>
+    <div class="sbt-sub">Anthropic · Sarvam AI · Google DeepMind</div>
+  </div>
+  <div class="sb-kpis">
+    <div class="kpi">
+      <div class="kpi-lbl">STREAK</div>
+      <div class="kpi-val" id="kpi-streak" style="color:var(--gold)">0</div>
+      <div class="kpi-unit">days 🔥</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">TOTAL XP</div>
+      <div class="kpi-val" id="kpi-xp" style="color:var(--teal)">0</div>
+      <div class="kpi-unit">points ⚡</div>
+    </div>
+    <div class="kpi" style="grid-column:span 2">
+      <div class="kpi-lbl">OVERALL PROGRESS</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+        <div style="flex:1;height:5px;background:var(--bg3);overflow:hidden;border-radius:2px"><div id="kpi-prog-bar" style="height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s ease;width:0%"></div></div>
+        <div class="kpi-val" id="kpi-prog" style="font-size:15px;color:var(--ink)">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section-lbl">PHASES</div>
+  <ul class="sb-menu" id="phase-menu"></ul>
+
+  <div class="sb-cal">
+    <div class="cal-hdr">
+      <div class="cal-month" id="cal-month">—</div>
+      <div style="display:flex;gap:0">
+        <button class="cal-nav" onclick="calNav(-1)">‹</button>
+        <button class="cal-nav" onclick="calNav(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="content" id="content">
+  <div class="mob-nav" id="mob-nav"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="tb-date" id="tb-date">—</div>
+      <div class="tb-title" id="tb-title">Daily Tasks</div>
+    </div>
+    <div class="tb-right">
+      <div class="view-toggle">
+        <button class="vt-btn active" onclick="setView('today',this)">TODAY</button>
+        <button class="vt-btn" onclick="setView('week',this)">WEEK</button>
+        <button class="vt-btn" onclick="setView('all',this)">ALL</button>
+      </div>
+      <button class="tb-btn primary" onclick="goToday()">← Today</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat highlight">
+      <div class="stat-n" id="s-today" style="color:var(--gold)">0/0</div>
+      <div class="stat-l">TODAY DONE</div>
+      <div class="stat-s" id="s-today-s">— remaining</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="s-week" style="color:var(--teal)">0%</div>
+      <div class="stat-l">WEEK PROGRESS</div>
+      <div class="stat-s" id="s-week-s">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="s-total" style="color:var(--green)">0%</div>
+      <div class="stat-l">OVERALL</div>
+      <div class="stat-s">All 24 weeks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="s-xp" style="color:var(--purple)">0</div>
+      <div class="stat-l">TOTAL XP</div>
+      <div class="stat-s" id="s-lvl">Level 1</div>
+    </div>
+  </div>
+
+  <!-- VIEWS -->
+  <div id="v-today"></div>
+  <div id="v-week" style="display:none"></div>
+  <div id="v-all" style="display:none"></div>
+  <div style="height:48px"></div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════
+// DATA
+// ══════════════════════════
+const PHASES=[
+  {id:'p1',name:'Python Core',color:'#1a6b6b',weeks:[1,2,3,4]},
+  {id:'p2',name:'ML & Math',color:'#1a7a50',weeks:[5,6,7,8]},
+  {id:'p3',name:'LLM Stack',color:'#b8860b',weeks:[9,10,11,12]},
+  {id:'p4',name:'Agents',color:'#5b45a0',weeks:[13,14,15,16]},
+  {id:'p5',name:'Production',color:'#8b3a62',weeks:[17,18,19,20]},
+  {id:'p6',name:'Elite',color:'#c25c12',weeks:[21,22,23,24]},
+];
+
+const WEEKS=[
+  {w:1,ph:'p1',title:'Python Syntax & OOP',days:[
+    {id:'1-1',d:1,title:'Install Python, VSCode, venv, Hello World',xp:20,diff:'easy',tag:'Setup'},
+    {id:'1-2',d:1,title:'Variables, data types, type casting, I/O',xp:25,diff:'easy',tag:'Syntax'},
+    {id:'1-3',d:2,title:'Conditionals: if/elif/else, boolean logic',xp:25,diff:'easy',tag:'Syntax'},
+    {id:'1-4',d:2,title:'Loops: for, while, break/continue/pass',xp:25,diff:'easy',tag:'Syntax'},
+    {id:'1-5',d:3,title:'Functions: args, kwargs, defaults, scope, *args/**kwargs',xp:35,diff:'easy',tag:'Functions'},
+    {id:'1-6',d:3,title:'Lambda, map, filter, reduce, decorators',xp:30,diff:'med',tag:'Functions'},
+    {id:'1-7',d:4,title:'Lists, tuples, sets — all operations & methods',xp:30,diff:'easy',tag:'Collections'},
+    {id:'1-8',d:4,title:'Dictionaries — CRUD, nested dicts, dict comprehensions',xp:35,diff:'easy',tag:'Collections'},
+    {id:'1-9',d:5,title:'List & dict comprehensions — practice 10 problems',xp:40,diff:'med',tag:'Practice'},
+    {id:'1-10',d:5,title:'Classes, __init__, instance methods, self',xp:40,diff:'med',tag:'OOP'},
+    {id:'1-11',d:6,title:'Inheritance, method overriding, super()',xp:35,diff:'med',tag:'OOP'},
+    {id:'1-12',d:6,title:'File I/O (txt/csv/json) + exception handling',xp:35,diff:'easy',tag:'I/O'},
+    {id:'1-13',d:7,title:'Kaggle Python Course — all exercises → earn certificate',xp:60,diff:'easy',tag:'Cert'},
+    {id:'1-14',d:7,title:'Project: CLI word-frequency analyser with OOP → push to GitHub',xp:80,diff:'hard',tag:'Project'},
+  ]},
+  {w:2,ph:'p1',title:'NumPy, Pandas & SQL',days:[
+    {id:'2-1',d:1,title:'NumPy: arrays, shape, reshape, slicing, indexing',xp:30,diff:'easy',tag:'NumPy'},
+    {id:'2-2',d:1,title:'NumPy: broadcasting, matrix ops (dot, transpose)',xp:35,diff:'med',tag:'NumPy'},
+    {id:'2-3',d:2,title:'Pandas: Series, DataFrame, .head/.info/.describe',xp:30,diff:'easy',tag:'Pandas'},
+    {id:'2-4',d:2,title:'Pandas: loc/iloc, boolean indexing, filtering',xp:35,diff:'med',tag:'Pandas'},
+    {id:'2-5',d:3,title:'Pandas: groupby, pivot_table, merge/join',xp:40,diff:'med',tag:'Pandas'},
+    {id:'2-6',d:3,title:'Pandas: missing data (dropna, fillna), dtypes',xp:30,diff:'easy',tag:'Pandas'},
+    {id:'2-7',d:4,title:'Matplotlib: line, bar, scatter, histogram',xp:30,diff:'easy',tag:'Viz'},
+    {id:'2-8',d:4,title:'Seaborn: heatmaps, pairplots, boxplots',xp:35,diff:'easy',tag:'Viz'},
+    {id:'2-9',d:5,title:'SQL: SELECT, WHERE, ORDER BY, LIMIT',xp:30,diff:'easy',tag:'SQL'},
+    {id:'2-10',d:5,title:'SQL: JOINs (INNER/LEFT/RIGHT), GROUP BY, HAVING',xp:45,diff:'med',tag:'SQL'},
+    {id:'2-11',d:6,title:'SQL: Window functions (ROW_NUMBER, RANK, LAG, LEAD)',xp:50,diff:'hard',tag:'SQL'},
+    {id:'2-12',d:6,title:'LeetCode SQL 50 — solve first 10 problems',xp:60,diff:'med',tag:'SQL Practice'},
+    {id:'2-13',d:7,title:'Kaggle Pandas Certificate + Data Viz Certificate',xp:55,diff:'easy',tag:'Cert'},
+    {id:'2-14',d:7,title:'Project: Load Kaggle dataset, clean, 5 charts, SQLite queries',xp:90,diff:'hard',tag:'Project'},
+  ]},
+  {w:3,ph:'p1',title:'FastAPI, Docker & Git',days:[
+    {id:'3-1',d:1,title:'async/await basics, asyncio.gather, event loop',xp:40,diff:'med',tag:'Async'},
+    {id:'3-2',d:1,title:'FastAPI: install, first GET endpoint, uvicorn server',xp:30,diff:'easy',tag:'FastAPI'},
+    {id:'3-3',d:2,title:'FastAPI: POST with Pydantic, path/query params',xp:40,diff:'med',tag:'FastAPI'},
+    {id:'3-4',d:2,title:'FastAPI: response models, status codes, error handling',xp:35,diff:'med',tag:'FastAPI'},
+    {id:'3-5',d:3,title:'FastAPI: middleware, CORS, dependency injection',xp:45,diff:'hard',tag:'FastAPI'},
+    {id:'3-6',d:3,title:'Docker: concepts, run first container, Dockerfile basics',xp:35,diff:'easy',tag:'Docker'},
+    {id:'3-7',d:4,title:'Docker: build FastAPI image, run container, push to DockerHub',xp:50,diff:'med',tag:'Docker'},
+    {id:'3-8',d:4,title:'Docker Compose: multi-container app (FastAPI + Redis)',xp:55,diff:'hard',tag:'Docker'},
+    {id:'3-9',d:5,title:'Git: branches, merge, rebase, PR workflows, .gitignore',xp:35,diff:'easy',tag:'Git'},
+    {id:'3-10',d:5,title:'pytest: write unit tests for all endpoints',xp:45,diff:'med',tag:'Testing'},
+    {id:'3-11',d:6,title:'.env files, python-dotenv, secrets management',xp:30,diff:'easy',tag:'Config'},
+    {id:'3-12',d:7,title:'Project: FastAPI (5 endpoints) + Dockerised + pytest + DockerHub',xp:100,diff:'hard',tag:'Project'},
+  ]},
+  {w:4,ph:'p1',title:'DSA for AI Interviews',days:[
+    {id:'4-1',d:1,title:'Two pointers pattern — solve 3 LeetCode problems',xp:50,diff:'med',tag:'DSA'},
+    {id:'4-2',d:1,title:'Sliding window — solve 3 LeetCode problems',xp:50,diff:'med',tag:'DSA'},
+    {id:'4-3',d:2,title:'HashMap / frequency counter — solve 3 problems',xp:45,diff:'med',tag:'DSA'},
+    {id:'4-4',d:2,title:'Binary search + rotated array variants — solve 3',xp:55,diff:'hard',tag:'DSA'},
+    {id:'4-5',d:3,title:'Tree: BFS, max depth, LCA — solve 3',xp:55,diff:'hard',tag:'DSA'},
+    {id:'4-6',d:3,title:'Graph: BFS/DFS, connected components — solve 3',xp:60,diff:'hard',tag:'DSA'},
+    {id:'4-7',d:4,title:'Dynamic programming: 1D DP (coins, house robber) — 3',xp:65,diff:'hard',tag:'DSA'},
+    {id:'4-8',d:4,title:'Heap: kth largest, merge K sorted lists',xp:60,diff:'hard',tag:'DSA'},
+    {id:'4-9',d:5,title:'Merge intervals + insert interval — 3 problems',xp:55,diff:'med',tag:'DSA'},
+    {id:'4-10',d:5,title:'Backtracking: subsets, permutations, combination sum',xp:65,diff:'hard',tag:'DSA'},
+    {id:'4-11',d:6,title:'Mock interview: 2 problems in 45 min (Google Doc style)',xp:80,diff:'hard',tag:'Mock'},
+    {id:'4-12',d:7,title:'NeetCode Roadmap: all Easy problems for today\'s patterns',xp:70,diff:'med',tag:'DSA'},
+  ]},
+  {w:5,ph:'p2',title:'Classical ML Algorithms',days:[
+    {id:'5-1',d:1,title:'Linear regression from scratch in NumPy (no sklearn)',xp:60,diff:'hard',tag:'ML Theory'},
+    {id:'5-2',d:1,title:'Logistic regression: sigmoid, cross-entropy, gradient descent',xp:60,diff:'hard',tag:'ML Theory'},
+    {id:'5-3',d:2,title:'Scikit-learn: pipelines, cross-validation, GridSearchCV',xp:40,diff:'med',tag:'Sklearn'},
+    {id:'5-4',d:2,title:'Decision Tree + Random Forest + feature importances',xp:45,diff:'med',tag:'Sklearn'},
+    {id:'5-5',d:3,title:'Bias-variance tradeoff — geometric proof, practice explanation',xp:55,diff:'hard',tag:'Theory'},
+    {id:'5-6',d:3,title:'L1 vs L2 regularisation — WHY L1 causes sparsity (geometric)',xp:55,diff:'hard',tag:'Theory'},
+    {id:'5-7',d:4,title:'Evaluation: precision, recall, F1, ROC-AUC — implement each',xp:45,diff:'med',tag:'Evaluation'},
+    {id:'5-8',d:4,title:'XGBoost: train, tune, feature importance chart',xp:50,diff:'med',tag:'Sklearn'},
+    {id:'5-9',d:5,title:'K-means: implement + elbow method + visualise clusters',xp:45,diff:'med',tag:'Unsupervised'},
+    {id:'5-10',d:5,title:'Kaggle Intro to ML — all exercises, earn certificate',xp:50,diff:'easy',tag:'Cert'},
+    {id:'5-11',d:6,title:'Kaggle Intermediate ML — all exercises, earn certificate',xp:50,diff:'med',tag:'Cert'},
+    {id:'5-12',d:7,title:'Project: End-to-end ML pipeline (5 algorithms, CV, deploy FastAPI)',xp:100,diff:'hard',tag:'Project'},
+  ]},
+  {w:6,ph:'p2',title:'Linear Algebra & Probability',days:[
+    {id:'6-1',d:1,title:'3Blue1Brown: Vectors — dot product + cosine similarity code',xp:40,diff:'easy',tag:'Lin. Algebra'},
+    {id:'6-2',d:1,title:'3Blue1Brown: Matrix multiplication — implement matrix class',xp:45,diff:'med',tag:'Lin. Algebra'},
+    {id:'6-3',d:2,title:'3Blue1Brown: Eigenvalues & eigenvectors',xp:50,diff:'hard',tag:'Lin. Algebra'},
+    {id:'6-4',d:2,title:'SVD decomposition — PCA from scratch using SVD',xp:55,diff:'hard',tag:'Lin. Algebra'},
+    {id:'6-5',d:3,title:'Probability: conditional, independence, Bayes theorem',xp:45,diff:'med',tag:'Probability'},
+    {id:'6-6',d:3,title:'Distributions: Normal, Binomial, Bernoulli, Poisson',xp:45,diff:'med',tag:'Probability'},
+    {id:'6-7',d:4,title:'Information theory: entropy, KL divergence, cross-entropy',xp:55,diff:'hard',tag:'Info Theory'},
+    {id:'6-8',d:4,title:'Implement Naive Bayes from scratch',xp:60,diff:'hard',tag:'Implement'},
+    {id:'6-9',d:5,title:'Khan Academy Statistics: 5 probability exercises',xp:35,diff:'easy',tag:'Practice'},
+    {id:'6-10',d:6,title:'Practice: "Explain cross-entropy vs MSE" — 200-word written answer',xp:40,diff:'med',tag:'Interview Prep'},
+    {id:'6-11',d:7,title:'Practice: "Explain bias-variance with a diagram" — draw + explain',xp:40,diff:'med',tag:'Interview Prep'},
+  ]},
+  {w:7,ph:'p2',title:'Deep Learning & PyTorch',days:[
+    {id:'7-1',d:1,title:'Karpathy Zero to Hero Ep1: micrograd — backprop from scratch',xp:80,diff:'hard',tag:'Karpathy'},
+    {id:'7-2',d:2,title:'Karpathy Zero to Hero Ep2: makemore — bigram language model',xp:75,diff:'hard',tag:'Karpathy'},
+    {id:'7-3',d:3,title:'PyTorch: tensors, autograd, requires_grad',xp:40,diff:'med',tag:'PyTorch'},
+    {id:'7-4',d:3,title:'PyTorch: 2-layer net for MNIST, full training loop',xp:55,diff:'hard',tag:'PyTorch'},
+    {id:'7-5',d:4,title:'Activation functions: ReLU, GELU, Sigmoid — implement + plot',xp:40,diff:'med',tag:'DL Theory'},
+    {id:'7-6',d:4,title:'Batch norm + dropout — implement, test effect on accuracy',xp:45,diff:'hard',tag:'DL Theory'},
+    {id:'7-7',d:5,title:'Karpathy Zero to Hero Ep3: MLP character-level model',xp:80,diff:'hard',tag:'Karpathy'},
+    {id:'7-8',d:6,title:'CNN basics: convolution, pooling — simple image classifier',xp:60,diff:'hard',tag:'CNN'},
+    {id:'7-9',d:7,title:'Project: Character-level language model from scratch (makemore style)',xp:100,diff:'hard',tag:'Project'},
+  ]},
+  {w:8,ph:'p2',title:'Transformers & Hugging Face',days:[
+    {id:'8-1',d:1,title:'Karpathy: Let\'s Build GPT from Scratch (full 2hr video + notes)',xp:100,diff:'hard',tag:'Must Watch'},
+    {id:'8-2',d:2,title:'Attention: QKV matrix math — implement scaled dot-product',xp:80,diff:'hard',tag:'Attention'},
+    {id:'8-3',d:2,title:'Multi-head attention: implement + visualise attention weights',xp:70,diff:'hard',tag:'Attention'},
+    {id:'8-4',d:3,title:'Positional encoding: sinusoidal + learned PE',xp:55,diff:'hard',tag:'Transformers'},
+    {id:'8-5',d:3,title:'Hugging Face pipelines: sentiment, NER, QA, text-gen',xp:35,diff:'easy',tag:'HF'},
+    {id:'8-6',d:4,title:'Hugging Face: tokenisers (BPE), AutoModel, AutoTokenizer',xp:45,diff:'med',tag:'HF'},
+    {id:'8-7',d:4,title:'HF NLP Course Chapters 1–3 — Models, Tokenizers, Pipeline',xp:60,diff:'med',tag:'HF Course'},
+    {id:'8-8',d:5,title:'Fine-tune BERT on custom classification dataset with HF Trainer',xp:80,diff:'hard',tag:'Fine-tune'},
+    {id:'8-9',d:6,title:'Upload fine-tuned model to HuggingFace Hub — public URL',xp:50,diff:'med',tag:'HF Hub'},
+    {id:'8-10',d:6,title:'HF NLP Course Chapters 4–7 — earn official certificate',xp:60,diff:'med',tag:'Cert'},
+    {id:'8-11',d:7,title:'Practice: "Explain attention with QKV math" — 5 min spoken answer',xp:50,diff:'hard',tag:'Interview Prep'},
+  ]},
+  {w:9,ph:'p3',title:'Prompt Engineering',days:[
+    {id:'9-1',d:1,title:'Anthropic Academy: Claude 101 — complete, earn certificate',xp:40,diff:'easy',tag:'Cert'},
+    {id:'9-2',d:1,title:'Read Anthropic Prompt Engineering Docs — all pages',xp:60,diff:'med',tag:'Reading'},
+    {id:'9-3',d:2,title:'Implement: zero-shot, few-shot, chain-of-thought examples',xp:50,diff:'med',tag:'Prompting'},
+    {id:'9-4',d:2,title:'XML tags in prompts: practice Anthropic\'s structure',xp:40,diff:'med',tag:'Prompting'},
+    {id:'9-5',d:3,title:'Anthropic Academy: Building with Claude API (start 8hr course)',xp:40,diff:'med',tag:'Course'},
+    {id:'9-6',d:3,title:'DeepLearning.AI Prompt Engineering for Devs — cert',xp:50,diff:'easy',tag:'Cert'},
+    {id:'9-7',d:4,title:'Constitutional AI paper — read in full, write 5 takeaways',xp:70,diff:'hard',tag:'Must Read'},
+    {id:'9-8',d:4,title:'Implement streaming API with Anthropic SDK in Python',xp:55,diff:'med',tag:'Code'},
+    {id:'9-9',d:5,title:'Anthropic Academy: Building with Claude API — complete + cert',xp:80,diff:'hard',tag:'Cert'},
+    {id:'9-10',d:5,title:'Project: Multi-model prompt router (route simple → complex)',xp:70,diff:'hard',tag:'Project'},
+    {id:'9-11',d:6,title:'Implement prompt injection defence patterns',xp:50,diff:'hard',tag:'Safety'},
+    {id:'9-12',d:7,title:'Practice: "Design a prompt to extract JSON from unstructured text"',xp:45,diff:'med',tag:'Practice'},
+  ]},
+  {w:10,ph:'p3',title:'LangChain Mastery',days:[
+    {id:'10-1',d:1,title:'LangChain LCEL: pipe operator |, Runnable, RunnableSequence',xp:50,diff:'med',tag:'LCEL'},
+    {id:'10-2',d:1,title:'ChatPromptTemplate, SystemMessage, MessagesPlaceholder',xp:40,diff:'med',tag:'LCEL'},
+    {id:'10-3',d:2,title:'Memory: ConversationBufferMemory, ConversationSummaryMemory',xp:45,diff:'med',tag:'Memory'},
+    {id:'10-4',d:2,title:'Document loaders: PDF, DOCX, CSV, web, YouTube transcript',xp:40,diff:'easy',tag:'Loaders'},
+    {id:'10-5',d:3,title:'Text splitters: RecursiveCharacter, Token, Semantic',xp:40,diff:'med',tag:'Chunking'},
+    {id:'10-6',d:3,title:'VectorstoreRetriever: similarity search, MMR',xp:45,diff:'med',tag:'Retrieval'},
+    {id:'10-7',d:4,title:'ConversationalRetrievalChain: full chat-with-docs pipeline',xp:55,diff:'hard',tag:'RAG'},
+    {id:'10-8',d:4,title:'OutputParsers: Pydantic, CommaSeparatedList, JSONOutputParser',xp:40,diff:'med',tag:'Output'},
+    {id:'10-9',d:5,title:'DeepLearning.AI LangChain for LLM App Dev — cert',xp:60,diff:'med',tag:'Cert'},
+    {id:'10-10',d:5,title:'RouterChain: multi-topic chatbot with topic routing',xp:55,diff:'hard',tag:'Advanced'},
+    {id:'10-11',d:6,title:'DeepLearning.AI Functions, Tools & Agents — cert',xp:60,diff:'med',tag:'Cert'},
+    {id:'10-12',d:7,title:'Project: Chat-with-any-document (10+ file types) with memory',xp:100,diff:'hard',tag:'Project'},
+  ]},
+  {w:11,ph:'p3',title:'RAG Architecture & Evaluation',days:[
+    {id:'11-1',d:1,title:'Embedding models: BGE-M3, E5, OpenAI text-embedding-3 — compare',xp:50,diff:'med',tag:'Embeddings'},
+    {id:'11-2',d:1,title:'ChromaDB advanced: metadata filtering, persistent storage',xp:45,diff:'med',tag:'Vector DB'},
+    {id:'11-3',d:2,title:'Hybrid search: BM25 + dense vector + rank fusion',xp:65,diff:'hard',tag:'Retrieval'},
+    {id:'11-4',d:2,title:'Cross-encoder reranking with sentence-transformers',xp:60,diff:'hard',tag:'Reranking'},
+    {id:'11-5',d:3,title:'Advanced chunking: sentence-window, parent-child documents',xp:55,diff:'hard',tag:'Chunking'},
+    {id:'11-6',d:3,title:'DeepLearning.AI Advanced RAG — cert',xp:60,diff:'med',tag:'Cert'},
+    {id:'11-7',d:4,title:'RAGAS framework: faithfulness + answer relevance metrics',xp:60,diff:'hard',tag:'Evaluation'},
+    {id:'11-8',d:4,title:'DeepLearning.AI Vector Databases — cert',xp:50,diff:'easy',tag:'Cert'},
+    {id:'11-9',d:5,title:'DeepLearning.AI Advanced Retrieval with Chroma — cert',xp:50,diff:'med',tag:'Cert'},
+    {id:'11-10',d:5,title:'Build RAGAS evaluation pipeline for TCS ResearchHelp project',xp:80,diff:'hard',tag:'Evaluation'},
+    {id:'11-11',d:6,title:'Implement hallucination detection / faithfulness checker',xp:60,diff:'hard',tag:'Safety'},
+    {id:'11-12',d:7,title:'Project: Rebuild TCS RAG + RAGAS dashboard → deploy HF Spaces',xp:120,diff:'hard',tag:'Project'},
+  ]},
+  {w:12,ph:'p3',title:'Fine-tuning & LLM Safety',days:[
+    {id:'12-1',d:1,title:'LoRA mechanics: rank decomposition math',xp:60,diff:'hard',tag:'Fine-tuning'},
+    {id:'12-2',d:1,title:'QLoRA: 4-bit quantisation + LoRA on Google Colab',xp:55,diff:'hard',tag:'Fine-tuning'},
+    {id:'12-3',d:2,title:'PEFT: LoraConfig, get_peft_model, training loop',xp:65,diff:'hard',tag:'Fine-tuning'},
+    {id:'12-4',d:2,title:'Instruction fine-tuning Mistral-7B on custom dataset',xp:80,diff:'hard',tag:'Fine-tuning'},
+    {id:'12-5',d:3,title:'DeepLearning.AI Finetuning LLMs — cert',xp:50,diff:'med',tag:'Cert'},
+    {id:'12-6',d:3,title:'RLHF overview: reward model, PPO concept',xp:55,diff:'hard',tag:'RLHF'},
+    {id:'12-7',d:4,title:'DPO: read paper + implement toy example',xp:65,diff:'hard',tag:'Alignment'},
+    {id:'12-8',d:4,title:'Constitutional AI paper: read fully, write 5 key takeaways',xp:70,diff:'hard',tag:'Must Read'},
+    {id:'12-9',d:5,title:'LLM benchmarks: MMLU, HumanEval, TruthfulQA',xp:40,diff:'med',tag:'Evaluation'},
+    {id:'12-10',d:6,title:'Practice: "Explain RLHF vs DPO trade-offs" — written answer',xp:50,diff:'hard',tag:'Interview Prep'},
+    {id:'12-11',d:7,title:'Full mock interview: ML theory + LangChain + RAG (45 min timed)',xp:80,diff:'hard',tag:'Mock Interview'},
+  ]},
+  {w:13,ph:'p4',title:'LangGraph Deep Mastery',days:[
+    {id:'13-1',d:1,title:'LangGraph: StateGraph + TypedDict state — hello world agent',xp:50,diff:'med',tag:'LangGraph'},
+    {id:'13-2',d:1,title:'LangGraph: nodes, edges, START/END, compile()',xp:50,diff:'med',tag:'LangGraph'},
+    {id:'13-3',d:2,title:'LangGraph: conditional edges — branching agent',xp:60,diff:'hard',tag:'LangGraph'},
+    {id:'13-4',d:2,title:'LangGraph: MemorySaver checkpointing — persistent conv',xp:55,diff:'hard',tag:'LangGraph'},
+    {id:'13-5',d:3,title:'LangGraph: human-in-the-loop — interrupt_before, resume',xp:65,diff:'hard',tag:'LangGraph'},
+    {id:'13-6',d:3,title:'LangGraph: parallel fan-out / fan-in pattern',xp:60,diff:'hard',tag:'LangGraph'},
+    {id:'13-7',d:4,title:'LangGraph: subgraph composition (nest graphs)',xp:65,diff:'hard',tag:'LangGraph'},
+    {id:'13-8',d:4,title:'LangGraph: streaming token output, stream_mode="values"',xp:55,diff:'hard',tag:'LangGraph'},
+    {id:'13-9',d:5,title:'DeepLearning.AI AI Agents in LangGraph — cert',xp:70,diff:'med',tag:'Cert'},
+    {id:'13-10',d:5,title:'LangSmith: tracing, inspect all graph runs',xp:45,diff:'med',tag:'Observability'},
+    {id:'13-11',d:6,title:'Error recovery: self-healing agent with retry loop',xp:65,diff:'hard',tag:'Resilience'},
+    {id:'13-12',d:7,title:'Major Project: Multi-Agent Business Analyst with subgraphs + HITL + streaming + LangSmith + Streamlit',xp:150,diff:'hard',tag:'Major Project'},
+  ]},
+  {w:14,ph:'p4',title:'Model Context Protocol (MCP)',days:[
+    {id:'14-1',d:1,title:'Read complete MCP protocol spec at modelcontextprotocol.io',xp:50,diff:'med',tag:'MCP'},
+    {id:'14-2',d:1,title:'MCP Python SDK: install, understand server/client structure',xp:45,diff:'med',tag:'MCP'},
+    {id:'14-3',d:2,title:'Anthropic Academy MCP Intro — complete, earn certificate',xp:60,diff:'med',tag:'Cert'},
+    {id:'14-4',d:2,title:'Build first MCP tool: calculator server with Python SDK',xp:60,diff:'med',tag:'MCP Build'},
+    {id:'14-5',d:3,title:'MCP Resources: expose file system as MCP resource',xp:65,diff:'hard',tag:'MCP Build'},
+    {id:'14-6',d:3,title:'MCP Prompts: add prompt templates to MCP server',xp:55,diff:'hard',tag:'MCP Build'},
+    {id:'14-7',d:4,title:'Anthropic Academy MCP Advanced — complete, earn certificate',xp:70,diff:'hard',tag:'Cert'},
+    {id:'14-8',d:4,title:'MCP + Claude Desktop: connect server, test in Claude UI',xp:60,diff:'hard',tag:'MCP Build'},
+    {id:'14-9',d:5,title:'Build RAG MCP server: expose ChromaDB search as MCP tool',xp:80,diff:'hard',tag:'MCP Project'},
+    {id:'14-10',d:5,title:'Sampling in MCP: implement sampling handler',xp:55,diff:'hard',tag:'MCP Advanced'},
+    {id:'14-11',d:6,title:'MCP SSE transport for real-time notifications',xp:60,diff:'hard',tag:'MCP Advanced'},
+    {id:'14-12',d:7,title:'Project: Full MCP server → RAG system → Claude Desktop → GitHub',xp:130,diff:'hard',tag:'Major Project'},
+  ]},
+  {w:15,ph:'p4',title:'LlamaIndex & Agentic RAG',days:[
+    {id:'15-1',d:1,title:'LlamaIndex: VectorStoreIndex, SimpleDirectoryReader, query',xp:45,diff:'med',tag:'LlamaIndex'},
+    {id:'15-2',d:1,title:'LlamaIndex: data connectors (10+ types), metadata',xp:45,diff:'med',tag:'LlamaIndex'},
+    {id:'15-3',d:2,title:'RouterQueryEngine: route between multiple indexes',xp:55,diff:'hard',tag:'Agentic'},
+    {id:'15-4',d:2,title:'SubQuestionQueryEngine: decompose complex queries',xp:60,diff:'hard',tag:'Agentic'},
+    {id:'15-5',d:3,title:'LlamaIndex ReAct agent with custom tools',xp:60,diff:'hard',tag:'Agents'},
+    {id:'15-6',d:3,title:'LlamaIndex Workflow API — stateful multi-step workflows',xp:65,diff:'hard',tag:'Agents'},
+    {id:'15-7',d:4,title:'DeepLearning.AI Building Agentic RAG with LlamaIndex — cert',xp:60,diff:'med',tag:'Cert'},
+    {id:'15-8',d:5,title:'Multi-document agent: answer across 5+ documents',xp:70,diff:'hard',tag:'Project'},
+    {id:'15-9',d:6,title:'Deploy LlamaIndex app to Cloud Run',xp:55,diff:'hard',tag:'Cloud'},
+    {id:'15-10',d:7,title:'Project: Agentic RAG — router + subquestions + RAGAS eval',xp:90,diff:'hard',tag:'Project'},
+  ]},
+  {w:16,ph:'p4',title:'Cloud Deployment & CI/CD',days:[
+    {id:'16-1',d:1,title:'GCP setup: account, Cloud SDK, gcloud auth, project',xp:30,diff:'easy',tag:'GCP'},
+    {id:'16-2',d:1,title:'Cloud Run: deploy Docker container, env vars, health check',xp:55,diff:'med',tag:'GCP'},
+    {id:'16-3',d:2,title:'GCP Cloud Storage: bucket, upload files, signed URLs',xp:40,diff:'med',tag:'GCP'},
+    {id:'16-4',d:2,title:'Google GenAI Learning Path: first 5 courses + badges',xp:60,diff:'med',tag:'GCP Certs'},
+    {id:'16-5',d:3,title:'Google GenAI Learning Path: final 5 courses → 10 total badges',xp:60,diff:'med',tag:'GCP Certs'},
+    {id:'16-6',d:3,title:'GitHub Actions: CI workflow (lint + test on push)',xp:55,diff:'hard',tag:'CI/CD'},
+    {id:'16-7',d:4,title:'GitHub Actions: CD step — auto-deploy to Cloud Run on main',xp:65,diff:'hard',tag:'CI/CD'},
+    {id:'16-8',d:4,title:'DeepLearning.AI Automated Testing for LLMOps — cert',xp:55,diff:'med',tag:'Cert'},
+    {id:'16-9',d:5,title:'AWS free tier: EC2 basics, deploy FastAPI manually',xp:50,diff:'med',tag:'AWS'},
+    {id:'16-10',d:5,title:'Monitoring: Prometheus metrics + Grafana dashboard',xp:60,diff:'hard',tag:'Monitoring'},
+    {id:'16-11',d:6,title:'Project: LangGraph agent → Cloud Run + GitHub Actions CI/CD',xp:100,diff:'hard',tag:'Major Project'},
+    {id:'16-12',d:7,title:'Phase 4 Done: Apply to Adobe, SAP Labs, Razorpay NOW',xp:30,diff:'easy',tag:'Apply'},
+  ]},
+  {w:17,ph:'p5',title:'ML System Design',days:[
+    {id:'17-1',d:1,title:'Chip Huyen ML System Design PDF — Chapters 1–3',xp:55,diff:'med',tag:'Reading'},
+    {id:'17-2',d:1,title:'Framework: problem → data → model → serve → monitor',xp:50,diff:'med',tag:'Framework'},
+    {id:'17-3',d:2,title:'Design: "Doc Q&A for 1M users" — full doc in 45 min',xp:80,diff:'hard',tag:'Design'},
+    {id:'17-4',d:2,title:'Design: "Sarvam AI multilingual speech-to-text pipeline"',xp:85,diff:'hard',tag:'Design'},
+    {id:'17-5',d:3,title:'A/B testing: design prompt comparison experiment',xp:55,diff:'hard',tag:'Experimentation'},
+    {id:'17-6',d:3,title:'Data drift detection: implement feature drift monitor',xp:60,diff:'hard',tag:'Monitoring'},
+    {id:'17-7',d:4,title:'Model serving trade-offs: latency vs accuracy (batch vs RT)',xp:50,diff:'hard',tag:'Serving'},
+    {id:'17-8',d:4,title:'Guardrails: LLM output validation + safety checks',xp:65,diff:'hard',tag:'Safety'},
+    {id:'17-9',d:5,title:'Design: "Anthropic production guardrail for Claude" — 45 min',xp:90,diff:'hard',tag:'Design'},
+    {id:'17-10',d:5,title:'Cost optimisation: token usage tracker + model fallback',xp:55,diff:'hard',tag:'Cost'},
+    {id:'17-11',d:6,title:'Mock interview: ML system design round (45 min timed)',xp:80,diff:'hard',tag:'Mock Interview'},
+    {id:'17-12',d:7,title:'Chip Huyen Chapters 4–7 + 5 key system design principles',xp:55,diff:'med',tag:'Reading'},
+  ]},
+  {w:18,ph:'p5',title:'MLOps & LLMOps',days:[
+    {id:'18-1',d:1,title:'LangSmith: set up project, trace all LLM calls from projects',xp:40,diff:'med',tag:'LangSmith'},
+    {id:'18-2',d:1,title:'LangSmith: evaluation datasets + run evaluators',xp:55,diff:'hard',tag:'LangSmith'},
+    {id:'18-3',d:2,title:'Prompt versioning: compare v1 vs v2 with LangSmith',xp:50,diff:'med',tag:'LangSmith'},
+    {id:'18-4',d:2,title:'MLflow: experiment tracking, log metrics, compare runs',xp:50,diff:'med',tag:'MLflow'},
+    {id:'18-5',d:3,title:'Automated LLM regression tests (pytest + LangSmith)',xp:60,diff:'hard',tag:'Testing'},
+    {id:'18-6',d:3,title:'Rate limiting + retry with exponential backoff',xp:45,diff:'med',tag:'Reliability'},
+    {id:'18-7',d:4,title:'Cost monitoring: token counter + cost alert system',xp:55,diff:'hard',tag:'Cost'},
+    {id:'18-8',d:5,title:'Add full observability to capstone project',xp:70,diff:'hard',tag:'Project'},
+    {id:'18-9',d:6,title:'Document MLOps setup — README with monitoring strategy',xp:40,diff:'med',tag:'Docs'},
+    {id:'18-10',d:7,title:'Review: consolidate all monitoring learnings into cheat sheet',xp:30,diff:'easy',tag:'Review'},
+  ]},
+  {w:19,ph:'p5',title:'Capstone Project',days:[
+    {id:'19-1',d:1,title:'Plan: draw architecture diagram, list all components',xp:40,diff:'med',tag:'Planning'},
+    {id:'19-2',d:1,title:'Setup: repo, folder structure, GitHub Actions skeleton',xp:35,diff:'easy',tag:'Setup'},
+    {id:'19-3',d:2,title:'Build: LangGraph agent — nodes, edges, state schema',xp:80,diff:'hard',tag:'Build'},
+    {id:'19-4',d:2,title:'Build: RAG pipeline with RAGAS evaluation built-in',xp:70,diff:'hard',tag:'Build'},
+    {id:'19-5',d:3,title:'Build: MCP server integration (expose agent tools as MCP)',xp:75,diff:'hard',tag:'Build'},
+    {id:'19-6',d:3,title:'Build: FastAPI backend + Streamlit UI',xp:60,diff:'hard',tag:'Build'},
+    {id:'19-7',d:4,title:'Add: LangSmith tracing + evaluation dashboard',xp:55,diff:'med',tag:'Observability'},
+    {id:'19-8',d:4,title:'Add: Docker + GitHub Actions CI/CD pipeline',xp:55,diff:'hard',tag:'DevOps'},
+    {id:'19-9',d:5,title:'Deploy to Google Cloud Run — get live public URL',xp:60,diff:'hard',tag:'Deploy'},
+    {id:'19-10',d:5,title:'Write professional README with architecture diagram + screenshots',xp:50,diff:'med',tag:'Docs'},
+    {id:'19-11',d:6,title:'Record 2-min demo video — upload to YouTube (unlisted)',xp:45,diff:'med',tag:'Demo'},
+    {id:'19-12',d:7,title:'Capstone LAUNCHED: share on LinkedIn with architecture post',xp:100,diff:'hard',tag:'Launch'},
+  ]},
+  {w:20,ph:'p5',title:'Application Sprint',days:[
+    {id:'20-1',d:1,title:'Update resume: all certs, live URLs, no typos',xp:30,diff:'easy',tag:'Resume'},
+    {id:'20-2',d:1,title:'LinkedIn: add 20+ certifications, update headline + banner',xp:30,diff:'easy',tag:'LinkedIn'},
+    {id:'20-3',d:2,title:'Apply: SAP Labs GenAI Hub (careers.sap.com)',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-4',d:2,title:'Apply: Adobe India AI Engineer (careers.adobe.com)',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-5',d:2,title:'Apply: Freshworks, Zoho, Persistent Systems',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-6',d:3,title:'Apply: Sarvam AI (sarvam.ai/careers)',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-7',d:3,title:'Apply: Krutrim / Ola AI (careers.olacabs.com)',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-8',d:3,title:'Apply: Razorpay, PhonePe, CRED, Navi',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-9',d:4,title:'LinkedIn: connect with 10 engineers at target companies',xp:25,diff:'easy',tag:'Networking'},
+    {id:'20-10',d:4,title:'Send 5 personalised referral requests',xp:25,diff:'easy',tag:'Networking'},
+    {id:'20-11',d:5,title:'Apply: Fractal Analytics, Tredence, Netomi, Avaamo',xp:20,diff:'easy',tag:'Apply'},
+    {id:'20-12',d:5,title:'Full 1-hr mock technical interview with a friend',xp:60,diff:'hard',tag:'Mock Interview'},
+    {id:'20-13',d:7,title:'Phase 5 Complete — applications sent, interviews incoming!',xp:30,diff:'easy',tag:'Milestone'},
+  ]},
+  {w:21,ph:'p6',title:'Anthropic Research Papers',days:[
+    {id:'21-1',d:1,title:'Read: Constitutional AI — Harmlessness from AI Feedback (full)',xp:80,diff:'hard',tag:'Anthropic Paper'},
+    {id:'21-2',d:1,title:'Write: 5 interview-ready takeaways from Constitutional AI',xp:50,diff:'med',tag:'Prep'},
+    {id:'21-3',d:2,title:'Read: Sleeper Agents — Training Deceptive LLMs paper',xp:75,diff:'hard',tag:'Anthropic Paper'},
+    {id:'21-4',d:2,title:'Read: Many-shot jailbreaking paper',xp:60,diff:'hard',tag:'Anthropic Paper'},
+    {id:'21-5',d:3,title:'Read: Anthropic\'s Core Views on AI Safety',xp:55,diff:'med',tag:'Anthropic'},
+    {id:'21-6',d:3,title:'Read: Responsible Scaling Policy — ASL levels',xp:55,diff:'med',tag:'Anthropic'},
+    {id:'21-7',d:4,title:'Mechanistic Interpretability: transformer-circuits.pub intro',xp:65,diff:'hard',tag:'Research'},
+    {id:'21-8',d:4,title:'Read Claude 3 + Claude 3.5 Sonnet model cards',xp:40,diff:'med',tag:'Anthropic'},
+    {id:'21-9',d:5,title:'Write: "Why do you want to work at Anthropic?" (200 words)',xp:40,diff:'med',tag:'Interview Prep'},
+    {id:'21-10',d:5,title:'Practice: "Explain Constitutional AI in 2 minutes" — record',xp:45,diff:'hard',tag:'Interview Prep'},
+    {id:'21-11',d:6,title:'Practice: "What are the risks of agentic AI systems?"',xp:55,diff:'hard',tag:'Interview Prep'},
+    {id:'21-12',d:7,title:'Practice: "How does Anthropic\'s RSP differ from OpenAI\'s approach?"',xp:55,diff:'hard',tag:'Interview Prep'},
+  ]},
+  {w:22,ph:'p6',title:'Open Source Contribution',days:[
+    {id:'22-1',d:1,title:'LangChain GitHub: filter "good first issue", choose one',xp:30,diff:'easy',tag:'OSS'},
+    {id:'22-2',d:1,title:'Fork LangChain, set up local dev environment',xp:35,diff:'med',tag:'OSS'},
+    {id:'22-3',d:2,title:'Fix the bug or improve documentation selected',xp:50,diff:'med',tag:'OSS'},
+    {id:'22-4',d:2,title:'Write fix with tests, open pull request',xp:70,diff:'hard',tag:'OSS'},
+    {id:'22-5',d:3,title:'Anthropic MCP Python SDK: find area to add examples',xp:40,diff:'med',tag:'OSS'},
+    {id:'22-6',d:3,title:'Add example MCP server to python-sdk examples folder',xp:75,diff:'hard',tag:'OSS'},
+    {id:'22-7',d:4,title:'RAGAS: add a new evaluation metric or improve existing',xp:75,diff:'hard',tag:'OSS'},
+    {id:'22-8',d:4,title:'Respond to PR review comments, iterate',xp:40,diff:'med',tag:'OSS'},
+    {id:'22-9',d:5,title:'Tweet thread about your OSS contribution + technical explanation',xp:35,diff:'easy',tag:'Public'},
+    {id:'22-10',d:5,title:'Follow + engage with LangChain, Anthropic, Sarvam engineers',xp:20,diff:'easy',tag:'Networking'},
+    {id:'22-11',d:7,title:'OSS goal: at least 1 merged or pending PR this week',xp:80,diff:'hard',tag:'Milestone'},
+  ]},
+  {w:23,ph:'p6',title:'Technical Writing & Research',days:[
+    {id:'23-1',d:1,title:'Outline blog: "Production Multi-Agent Systems with LangGraph & MCP"',xp:30,diff:'easy',tag:'Blog'},
+    {id:'23-2',d:1,title:'Write blog post draft — architecture diagram + code snippets',xp:70,diff:'hard',tag:'Blog'},
+    {id:'23-3',d:2,title:'Polish blog: add RAGAS evaluation benchmarks',xp:50,diff:'med',tag:'Blog'},
+    {id:'23-4',d:2,title:'Publish on Medium (submit to Towards Data Science)',xp:60,diff:'med',tag:'Publish'},
+    {id:'23-5',d:3,title:'Tweet thread: capstone demo GIF + 8-tweet technical breakdown',xp:45,diff:'med',tag:'Social'},
+    {id:'23-6',d:3,title:'Write + publish blog 2: "RAG evaluation with RAGAS — lessons"',xp:65,diff:'hard',tag:'Blog'},
+    {id:'23-7',d:4,title:'Share all posts in AI communities (LinkedIn, r/MachineLearning)',xp:25,diff:'easy',tag:'Distribution'},
+    {id:'23-8',d:4,title:'Outline capstone project as IEEE paper submission',xp:70,diff:'hard',tag:'Research'},
+    {id:'23-9',d:5,title:'Apply: Anthropic India — tailor cover letter with Constitutional AI ref',xp:30,diff:'med',tag:'Apply'},
+    {id:'23-10',d:5,title:'Apply: Google DeepMind India — personalise with research alignment',xp:30,diff:'med',tag:'Apply'},
+    {id:'23-11',d:6,title:'Update portfolio website: new blogs + certs + live demos',xp:40,diff:'med',tag:'Portfolio'},
+    {id:'23-12',d:7,title:'Review week: all published? GitHub green? LinkedIn updated?',xp:25,diff:'easy',tag:'Review'},
+  ]},
+  {w:24,ph:'p6',title:'Interview Mastery & Final Push',days:[
+    {id:'24-1',d:1,title:'Mock interview: Anthropic-style — Constitutional AI + safety (1hr)',xp:100,diff:'hard',tag:'Mock Interview'},
+    {id:'24-2',d:1,title:'Mock interview: LangGraph system design + agentic AI (45 min)',xp:90,diff:'hard',tag:'Mock Interview'},
+    {id:'24-3',d:2,title:'Mock interview: DSA coding round — 2 problems (Google Doc, 45 min)',xp:80,diff:'hard',tag:'Mock Interview'},
+    {id:'24-4',d:2,title:'Mock interview: ML theory — attention math, RLHF vs DPO',xp:80,diff:'hard',tag:'Mock Interview'},
+    {id:'24-5',d:3,title:'Practice: "Explain your biggest project in 5 minutes" — timed',xp:50,diff:'med',tag:'Storytelling'},
+    {id:'24-6',d:3,title:'Design: "Multilingual LLM for 22 Indian languages" — 45 min',xp:90,diff:'hard',tag:'System Design'},
+    {id:'24-7',d:4,title:'Final resume: all certs, live URLs, no typos — one last review',xp:30,diff:'easy',tag:'Resume'},
+    {id:'24-8',d:4,title:'LinkedIn final: headline, about, all 20+ certs visible',xp:25,diff:'easy',tag:'LinkedIn'},
+    {id:'24-9',d:5,title:'GitHub: pinned repos, profile README, contribution graph green',xp:35,diff:'easy',tag:'GitHub'},
+    {id:'24-10',d:5,title:'Final push: apply to remaining dream companies (personalised)',xp:30,diff:'easy',tag:'Apply'},
+    {id:'24-11',d:6,title:'🏆 You have completed the Elite AI Roadmap!',xp:200,diff:'easy',tag:'DONE'},
+    {id:'24-12',d:7,title:'Stay ready: daily DSA, read AI news, engage community',xp:30,diff:'easy',tag:'Ongoing'},
+  ]},
+];
+
+// ══════════════════════════
+// STATE
+// ══════════════════════════
+const STORE='elite_light_v1';
+let S={done:{},today:todayStr(),currentWeek:1,calOffset:0,view:'today',startDate:null};
+function loadS(){try{const r=localStorage.getItem(STORE);if(r)Object.assign(S,JSON.parse(r));}catch(e){}if(!S.startDate)S.startDate=todayStr();if(!S.today)S.today=todayStr();}
+function saveS(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+
+// ══════════════════════════
+// COMPUTED
+// ══════════════════════════
+function allTasks(){return WEEKS.flatMap(w=>w.days);}
+function doneCount(){return Object.keys(S.done).length;}
+function totalXP(){return allTasks().filter(t=>S.done[t.id]).reduce((a,t)=>a+t.xp,0);}
+function getLevel(xp){const l=[0,200,500,1000,1800,3000,5000,8000,12000,18000,99999];let lv=1;for(let i=0;i<l.length-1;i++)if(xp>=l[i])lv=i+1;return lv;}
+function calcStreak(){const ds=[...new Set(Object.values(S.done).map(ts=>ts.slice(0,10)))].sort().reverse();if(!ds.length)return 0;let streak=0,d=new Date();d.setHours(0,0,0,0);for(let i=0;i<365;i++){const s=d.toISOString().slice(0,10);if(ds.includes(s))streak++;else if(streak>0)break;d.setDate(d.getDate()-1);}return streak;}
+function weekProg(wi){const ts=WEEKS[wi].days;const d=ts.filter(t=>S.done[t.id]).length;return{done:d,total:ts.length,pct:ts.length?Math.round(d/ts.length*100):0};}
+function phaseProg(pid){const ts=WEEKS.filter(w=>w.ph===pid).flatMap(w=>w.days);const d=ts.filter(t=>S.done[t.id]).length;return{done:d,total:ts.length,pct:ts.length?Math.round(d/ts.length*100):0};}
+function getDateInfo(dateStr){const st=new Date(S.startDate),cur=new Date(dateStr);const diff=Math.max(0,Math.floor((cur-st)/(1000*60*60*24)));const wi=Math.min(Math.max(Math.floor(diff/7),0),WEEKS.length-1);const day=(diff%7)+1;return{week:WEEKS[wi],wi,day,tasks:WEEKS[wi].days.filter(t=>t.d===day)};}
+function phaseColor(pid){return PHASES.find(p=>p.id===pid)?.color||'#888';}
+function diffClass(d){return d==='easy'?'d-easy':d==='med'?'d-med':'d-hard';}
+function diffLabel(d){return d==='easy'?'EASY':d==='med'?'MEDIUM':'HARD';}
+
+// ══════════════════════════
+// RENDER
+// ══════════════════════════
+function renderTopBar(){
+  const d=new Date(S.today);
+  document.getElementById('tb-date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  const{week,wi}=getDateInfo(S.today);
+  document.getElementById('tb-title').textContent=week?`Week ${week.w} — ${week.title}`:'All Weeks';
+}
+function renderStats(){
+  const{tasks,wi}=getDateInfo(S.today);
+  const td=tasks.filter(t=>S.done[t.id]).length;
+  const wp=weekProg(wi);
+  const tot=allTasks().length,dn=doneCount();
+  const xp=totalXP(),lv=getLevel(xp);
+  document.getElementById('s-today').textContent=`${td}/${tasks.length}`;
+  document.getElementById('s-today-s').textContent=`${tasks.length-td} remaining today`;
+  document.getElementById('s-week').textContent=`${wp.pct}%`;
+  document.getElementById('s-week-s').textContent=`Wk ${WEEKS[wi]?.w||1} — ${wp.done}/${wp.total}`;
+  document.getElementById('s-total').textContent=`${tot?Math.round(dn/tot*100):0}%`;
+  document.getElementById('s-xp').textContent=xp;
+  document.getElementById('s-lvl').textContent=`Level ${lv} Engineer`;
+  document.getElementById('kpi-streak').textContent=calcStreak();
+  document.getElementById('kpi-xp').textContent=xp;
+  document.getElementById('kpi-prog').textContent=(tot?Math.round(dn/tot*100):0)+'%';
+  document.getElementById('kpi-prog-bar').style.width=(tot?Math.round(dn/tot*100):0)+'%';
+}
+function renderSidebar(){
+  const m=document.getElementById('phase-menu');
+  m.innerHTML=PHASES.map(p=>{const{pct}=phaseProg(p.id);return`<li class="sb-item" onclick="jumpPhase('${p.id}')"><div class="sb-dot" style="background:${p.color}"></div><div class="sb-item-info"><div class="sb-item-name">${p.name}</div><div class="sb-item-bar"><div class="sb-item-bar-fill" style="width:${pct}%;background:${p.color}"></div></div></div><span class="sb-item-pct">${pct}%</span></li>`;}).join('');
+}
+function renderCalendar(){
+  const now=new Date();now.setMonth(now.getMonth()+S.calOffset);
+  const yr=now.getFullYear(),mo=now.getMonth();
+  document.getElementById('cal-month').textContent=now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const g=document.getElementById('cal-grid');
+  g.innerHTML=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dname">${d}</div>`).join('');
+  const first=new Date(yr,mo,1).getDay();
+  for(let i=0;i<first;i++)g.innerHTML+=`<button class="cal-d empty"></button>`;
+  const days=new Date(yr,mo+1,0).getDate();
+  const ts=todayStr();
+  const byD={};Object.entries(S.done).forEach(([id,stamp])=>{const d=stamp.slice(0,10);byD[d]=(byD[d]||0)+1;});
+  for(let d=1;d<=days;d++){const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const isT=ds===ts,isSel=ds===S.today,hasT=!!byD[ds];g.innerHTML+=`<button class="cal-d${isT?' is-today':isSel?' is-sel':hasT?' has-t':''}" onclick="selDate('${ds}')">${d}</button>`;}
+}
+function renderMobNav(){
+  const n=document.getElementById('mob-nav');
+  const{wi}=getDateInfo(S.today);const curPh=WEEKS[wi]?.ph;
+  n.innerHTML=PHASES.map(p=>`<div class="mob-item${p.id===curPh?' active':''}" onclick="jumpPhase('${p.id}')">${p.name}</div>`).join('');
+}
+
+function renderTodayView(){
+  const{week,wi,day,tasks}=getDateInfo(S.today);
+  const con=document.getElementById('v-today');
+  if(!tasks.length){con.innerHTML=`<div class="section-wrap"><div class="empty"><div class="empty-ico">🎯</div><div class="empty-title">No tasks for this day</div><div class="empty-sub">Switch to Week or All view</div></div></div>`;return;}
+  const done=tasks.filter(t=>S.done[t.id]).length;
+  const pct=Math.round(done/tasks.length*100);
+  const pc=phaseColor(week.ph);
+  let html=`<div class="section-wrap"><div class="sec-hdr">
+    <div class="sec-title">Day ${day} — Tasks <span class="s-tag">WK ${week.w}</span>${done===tasks.length?`<span class="s-done-badge">✓ COMPLETE</span>`:''}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="ring-wrap"><svg width="54" height="54"><circle cx="27" cy="27" r="21" fill="none" stroke="var(--bg3)" stroke-width="5"/><circle cx="27" cy="27" r="21" fill="none" stroke="${pc}" stroke-width="5" stroke-dasharray="${2*Math.PI*21}" stroke-dashoffset="${2*Math.PI*21*(1-pct/100)}" stroke-linecap="round"/></svg><div class="ring-pct">${pct}%</div></div>
+    </div>
+  </div>
+  <div class="task-list">`;
+  tasks.forEach(t=>{const isDone=!!S.done[t.id];html+=`<div class="task${isDone?' done':''}" id="tk-${t.id}" style="${isDone?'':''}">
+    <div class="task-check" onclick="toggleTask('${t.id}',event)">${isDone?'✓':''}</div>
+    <div class="task-body">
+      <div class="task-meta"><span class="task-cat" style="color:${pc};border-color:${pc}30;background:${pc}0d">${t.tag}</span></div>
+      <div class="task-title">${t.title}</div>
+    </div>
+    <div class="task-right">
+      <span class="task-xp">+${t.xp} XP</span>
+      <span class="task-diff ${diffClass(t.diff)}">${diffLabel(t.diff)}</span>
+    </div>
+  </div>`;});
+  html+=`</div></div>`;
+  // tomorrow teaser
+  const nd=day<7?day+1:null;
+  if(nd){const nts=week.days.filter(t=>t.d===nd).slice(0,3);if(nts.length){html+=`<hr class="fancy"><div class="section-wrap"><div class="sec-hdr"><div class="sec-title" style="font-size:13px;color:var(--muted)">Coming Tomorrow <span class="s-tag">DAY ${nd}</span></div></div><div class="task-list">`;nts.forEach(t=>{html+=`<div class="task" style="opacity:.45"><div class="task-check" style="border-color:var(--muted2)"></div><div class="task-body"><div class="task-title" style="color:var(--muted)">${t.title}</div></div><span class="task-xp" style="opacity:.5">+${t.xp} XP</span></div>`;});html+=`</div></div>`;}}
+  con.innerHTML=html;
+}
+
+function renderWeekView(){
+  const wi=S.currentWeek-1;const week=WEEKS[wi];const pc=phaseColor(week.ph);
+  document.getElementById('s-week-s').textContent=`Wk ${week.w} — ${weekProg(wi).done}/${weekProg(wi).total}`;
+  const g=document.getElementById('v-week');
+  g.innerHTML=`<div class="section-wrap"><div class="sec-hdr" style="margin-bottom:8px"><div class="sec-title">Week ${week.w} <span class="s-tag">${week.title.toUpperCase()}</span></div><div style="display:flex;gap:8px"><div class="sec-action" onclick="prevWk()">← Prev</div><div class="sec-action" onclick="nextWk()">Next →</div></div></div><div class="week-grid" id="wg"></div></div>`;
+  const wg=document.getElementById('wg');
+  for(let d=1;d<=7;d++){const ts=week.days.filter(t=>t.d===d);if(!ts.length)continue;const dn=ts.filter(t=>S.done[t.id]).length;const pct=Math.round(dn/ts.length*100);const card=document.createElement('div');card.className='wk-card';
+  card.innerHTML=`<div class="wk-card-num" style="color:${pc}">DAY ${d} · WEEK ${week.w}</div><div class="wk-card-title">${week.title}</div><div class="task-list" style="margin-top:8px">${ts.map(t=>{const id=!!S.done[t.id];return`<div class="wk-task-mini${id?' mini-done':''}" onclick="toggleTask('${t.id}',event)"><div class="mini-check">${id?'✓':''}</div><div class="mini-title">${t.title}</div><div class="mini-xp">+${t.xp}</div></div>`;}).join('')}</div><div class="wk-bar" style="margin-top:10px"><div class="wk-bar-fill" style="width:${pct}%;background:${pc}"></div></div><div class="wk-footer"><span class="wk-done-lbl">${dn}/${ts.length} done</span><span class="wk-xp-lbl">${ts.filter(t=>S.done[t.id]).reduce((a,t)=>a+t.xp,0)} XP</span></div>`;wg.appendChild(card);}
+}
+
+function renderAllView(){
+  const g=document.getElementById('v-all');
+  const{wi}=getDateInfo(S.today);
+  g.innerHTML=`<div class="section-wrap"><div class="week-grid">${WEEKS.map(w=>{const p=weekProg(WEEKS.indexOf(w));const pc=phaseColor(w.ph);const isCur=w.w===wi+1;return`<div class="wk-card${isCur?' cur-wk':''}" onclick="goWeek(${w.w})"><div class="wk-card-num" style="color:${pc}">WEEK ${w.w} · ${PHASES.find(ph=>ph.id===w.ph)?.name||''}</div><div class="wk-card-title">${w.title}</div><div class="wk-bar" style="margin-top:10px"><div class="wk-bar-fill" style="width:${p.pct}%;background:${pc}"></div></div><div class="wk-footer" style="margin-top:6px"><span class="wk-done-lbl">${p.done}/${p.total} tasks</span><span class="wk-xp-lbl">${p.pct}%</span></div></div>`;}).join('')}</div></div>
+  <hr class="fancy">
+  <div class="section-wrap"><div class="sec-hdr"><div class="sec-title">Activity Heatmap</div></div><div class="heatmap" id="hm"></div></div>`;
+  // heatmap
+  const hm=document.getElementById('hm');
+  const byD={};Object.entries(S.done).forEach(([id,ts])=>{const d=ts.slice(0,10);byD[d]=(byD[d]||0)+1;});
+  let cur=new Date();cur.setHours(0,0,0,0);cur.setDate(cur.getDate()-179);
+  for(let c=0;c<26;c++){const col=document.createElement('div');col.className='hm-col';for(let r=0;r<7;r++){const ds=cur.toISOString().slice(0,10);const cnt=byD[ds]||0;const lv=cnt===0?0:cnt<3?1:cnt<6?2:cnt<10?3:4;const cell=document.createElement('button');cell.className=`hm-cell hm-${lv}`;cell.title=`${ds}: ${cnt} tasks done`;cell.onclick=()=>{S.today=ds;saveS();renderAll();};col.appendChild(cell);cur.setDate(cur.getDate()+1);}hm.appendChild(col);}
+}
+
+function renderAll(){
+  renderTopBar();renderStats();renderSidebar();renderCalendar();renderMobNav();
+  if(S.view==='today')renderTodayView();
+  else if(S.view==='week')renderWeekView();
+  else renderAllView();
+}
+
+// ══════════════════════════
+// ACTIONS
+// ══════════════════════════
+function toggleTask(id,e){
+  if(e)e.stopPropagation();
+  const was=!!S.done[id];
+  if(was){delete S.done[id];}
+  else{
+    S.done[id]=new Date().toISOString();
+    const t=allTasks().find(t=>t.id===id);
+    if(t){showXP(e,t.xp);showNotif(t);checkWkComplete(t);}
+  }
+  saveS();renderAll();
+}
+function showXP(e,xp){const p=document.createElement('div');p.className='xp-popup';p.textContent=`+${xp} XP`;p.style.left=(e?.clientX||400)-20+'px';p.style.top=(e?.clientY||200)-10+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1100);}
+function showNotif(t){const msgs=[{i:'⚡',t:'XP Earned!',s:`+${t.xp} pts — keep it up!`},{i:'✅',t:'Task Done!',s:t.title.slice(0,48)},{i:'🔥',t:`${calcStreak()} day streak!`,s:'You\'re on fire'},{i:'🎯',t:'Progress!',s:`${doneCount()} tasks total`}];const m=msgs[Math.floor(Math.random()*msgs.length)];document.getElementById('notif-ico').textContent=m.i;document.getElementById('notif-t').textContent=m.t;document.getElementById('notif-s').textContent=m.s;const n=document.getElementById('notif');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2600);}
+function checkWkComplete(task){const w=WEEKS.find(w=>w.days.find(t=>t.id===task.id));if(!w)return;if(w.days.every(t=>S.done[t.id]))confetti();}
+function confetti(){const c=document.getElementById('confetti-canvas');const ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const pp=Array.from({length:80},()=>({x:Math.random()*c.width,y:-10,vx:(Math.random()-.5)*5,vy:Math.random()*3+2,col:['#b8860b','#1a6b6b','#1a7a50','#5b45a0','#8b3a62'][Math.floor(Math.random()*5)],sz:Math.random()*7+3,rot:Math.random()*360,rv:(Math.random()-.5)*7}));let f=0;(function draw(){if(f++>110){ctx.clearRect(0,0,c.width,c.height);return;}ctx.clearRect(0,0,c.width,c.height);pp.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.col;ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz);ctx.restore();});requestAnimationFrame(draw);})();}
+
+function setView(v,btn){S.view=v;saveS();document.querySelectorAll('.vt-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('v-today').style.display=v==='today'?'block':'none';document.getElementById('v-week').style.display=v==='week'?'block':'none';document.getElementById('v-all').style.display=v==='all'?'block':'none';renderAll();}
+function goToday(){S.today=todayStr();saveS();renderAll();}
+function selDate(d){S.today=d;saveS();renderAll();}
+function calNav(dir){S.calOffset+=dir;saveS();renderCalendar();}
+function prevWk(){if(S.currentWeek>1){S.currentWeek--;saveS();renderWeekView();}}
+function nextWk(){if(S.currentWeek<24){S.currentWeek++;saveS();renderWeekView();}}
+function goWeek(n){S.currentWeek=n;setView('week',document.querySelectorAll('.vt-btn')[1]);}
+function jumpPhase(pid){const fw=WEEKS.find(w=>w.ph===pid);if(fw){S.currentWeek=fw.w;setView('week',document.querySelectorAll('.vt-btn')[1]);}}
+
+loadS();renderAll();
+</script>
+</body>
+</html>
